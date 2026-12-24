@@ -8,3 +8,6 @@ CLAUDE.md
 AGENTS.md
 SUMMARY.md
 DESIGN*.md
+
+# Local Netlify folder
+.netlify
