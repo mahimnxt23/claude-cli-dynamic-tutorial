@@ -1,0 +1,10 @@
+node_modules
+dist
+*.local
+.DS_Store
+
+# Working notes for people and agents on this machine
+CLAUDE.md
+AGENTS.md
+SUMMARY.md
+DESIGN*.md

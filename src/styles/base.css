@@ -1,0 +1,82 @@
+/* Tokens follow DESIGN-claude.md. Small white text sits on the darker coral, which passes AA; the lighter one is for large areas. */
+:root {
+  --coral: #cc785c; --coral-deep: #a9583e; --coral-press: #8c452e;
+  --ink: #141413; --body: #3d3d3a; --muted: #605d57;
+  --canvas: #faf9f5; --soft: #f5f0e8; --card: #efe9de; --strong: #e8e0d2; --line: #e6dfd8; --edge: #8e8b82;
+  --dark: #181715; --dark-up: #252320; --on-dark: #faf9f5; --on-dark-soft: #a09d96;
+  --teal: #5db8a6; --good: #2f7d43; --bad: #b03a3a; --warn: #7a570a;
+  --serif: 'Cormorant Garamond', 'EB Garamond', Garamond, 'Times New Roman', serif;
+  --sans: 'Inter Variable', Inter, system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --thumb: #a39d92;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--canvas); scrollbar-color: var(--thumb) transparent; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--body); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, pre, fieldset { margin: 0; padding: 0; }
+fieldset { border: 0; min-width: 0; }
+ul, ol { list-style: none; }
+h1, h2 { font-family: var(--serif); font-weight: 500; color: var(--ink); letter-spacing: -.02em; text-wrap: balance; }
+button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+button:disabled { cursor: not-allowed; }
+a { color: inherit; }
+code { font-family: var(--mono); font-size: .88em; }
+main:focus { outline: none; }
+::selection { background: #cc785c; color: #141413; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+:is(.term, .code, .dark-band, .foot, .take-files, .toast) :focus-visible, :is(.term, .code):focus-visible { outline-color: #e8a55a; }
+
+/* Scrollbars: thin line at rest, full-size hit area. Firefox gets the standard property. */
+@supports selector(::-webkit-scrollbar) {
+  * { scrollbar-color: auto; }
+  html { scrollbar-color: auto; }
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--thumb); background-clip: padding-box; border: 4px solid transparent; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { border-width: 3px; }
+  ::-webkit-scrollbar-button { display: none; }
+}
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 50; top: 8px; left: 8px; padding: 10px 14px; border-radius: 8px; background: var(--ink); color: var(--on-dark); translate: 0 -200%; }
+.skip:focus { translate: 0; }
+.wrap { width: min(1200px, 100% - 48px); margin-inline: auto; }
+.icon { flex: none; }
+.grow { flex: 1; }
+
+.nav { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 24px; background: var(--canvas); border-bottom: 1px solid var(--line); view-transition-name: nav; }
+.nav nav { display: flex; gap: 4px; }
+.nav nav a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--muted); text-decoration: none; }
+.nav nav a[aria-current] { background: var(--card); color: var(--ink); }
+.nav nav a:hover { color: var(--ink); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font: 500 23px/1 var(--serif); letter-spacing: -.01em; color: inherit; text-decoration: none; }
+.nav .brand { color: var(--ink); }
+.brand svg { color: var(--coral); }
+.mark-needle { transform-origin: 12px 12px; transition: rotate .5s var(--ease); }
+.brand:hover .mark-needle { rotate: 95deg; }
+.nav .nav-toggle { display: none; }
+
+.toast-dock { position: fixed; z-index: 60; inset: auto 0 20px; display: grid; justify-items: center; pointer-events: none; }
+.toast { display: flex; align-items: center; gap: 16px; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 10px; background: var(--ink); color: var(--on-dark); font-size: 14px; pointer-events: auto; animation: toast .35s var(--ease); }
+.toast button { font-weight: 600; color: #f0b08f; text-decoration: underline; text-underline-offset: 3px; }
+@keyframes toast { from { opacity: 0; translate: 0 16px; } }
+
+::view-transition-old(root) { animation: vt-out .14s ease-in both; }
+::view-transition-new(root) { animation: vt-in .26s .06s var(--ease) both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; translate: 0 10px; } }
+
+@media (max-width: 760px) {
+  .nav { padding: 0 16px; }
+  .nav .nav-toggle { display: grid; }
+  .nav nav { display: none; position: fixed; inset: 56px 0 0; flex-direction: column; padding: 24px 16px; background: var(--canvas); }
+  .nav[data-open] nav { display: flex; animation: vt-in .25s var(--ease); }
+  .nav nav a { padding: 14px; font: 500 30px/1.1 var(--serif); }
+  .wrap { width: calc(100% - 32px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
