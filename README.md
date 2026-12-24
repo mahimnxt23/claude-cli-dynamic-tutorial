@@ -1,5 +1,7 @@
 # Tinkerbench
 
+**[Open the live site: tinkerbench.netlify.app](https://tinkerbench.netlify.app/)**
+
 It is 23:41, and at midnight the shop forgets every cart. You have one night and a stock copy of Claude Code.
 
 ![One night in Tinkerbench: scrolling through the story, making choices and watching the machine react](docs/night.gif)
@@ -14,7 +16,27 @@ Tinkerbench is an interactive story about customizing the Claude Code CLI. You s
 
 A moth called Lint comes along. Lint flies to whatever matters, has opinions, and can be petted or sent to sleep.
 
-![The bench: settings on the left, a simulated terminal and the reasons behind its behavior on the right](docs/bench.png)
+### The night, stop by stop
+
+| 23:41, the bug shows up | 02:10, a choice changes the machine |
+| --- | --- |
+| ![The opening scene: a stock terminal and the headline about the shop that forgets every cart](docs/start.png) | ![The sandbox stop: three choices on the left, the terminal showing the result on the right](docs/choice.png) |
+| **06:12, all sixteen parts decided** | **The map of all parts** |
+| ![The dawn scene, listing the choice made for each part](docs/dawn.png) | ![The map: every part with its current setting and links to the story and the bench](docs/map.png) |
+
+### The bench
+
+"Show me" sets up a hook that will not let Claude stop while tests fail. Claude finds the second bug, and the goal is solved.
+
+![On the bench: "Show me" turns on a hook, the simulated session runs, and the goal is marked as solved](docs/bench.gif)
+
+A finished build, with every setting on the left and the reasons behind each effect at the bottom right:
+
+![The bench with the Night shift build: settings on the left, a simulated terminal and the reasons behind its behavior on the right](docs/bench.png)
+
+### On a phone
+
+<img src="docs/phone.png" width="260" alt="The permission rules stop on a phone: the terminal on top, three choices below">
 
 ## What you can turn
 
