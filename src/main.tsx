@@ -9,5 +9,6 @@ import './styles/controls.css'
 import './styles/terminal.css'
 import './styles/bench.css'
 import './styles/home.css'
+import './styles/journey.css'
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)

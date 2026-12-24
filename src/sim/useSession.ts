@@ -32,6 +32,7 @@ export function useSession(rig: Rig, speed: Speed) {
   const [draft, setDraft] = useState('')
   const [paused, setPaused] = useState(false)
   const [ask, setAsk] = useState<Ask | null>(null)
+  const [ran, setRan] = useState<{ rig: Rig; task: TaskId } | null>(null)
   const run = useRef(0)
   const ids = useRef(0)
   const reply = useRef<((id: string) => void) | null>(null)
@@ -53,6 +54,7 @@ export function useSession(rig: Rig, speed: Speed) {
     const token = ++run.current
     const { stats: s, events } = createSession(live.current.rig, task, prompt)
     setLast(live.current.finished)
+    setRan({ rig: live.current.rig, task })
     setItems([]); setTrace([]); setAsk(null); setPaused(false); setStats({ ...s })
     reply.current = null
     let answer = ''
@@ -110,6 +112,6 @@ export function useSession(rig: Rig, speed: Speed) {
     run.current++
     setItems([]); setTrace([]); setAsk(null); setDraft(''); setStatus('idle'); setStats({ ...EMPTY, mode: live.current.rig.mode })
   }, [])
-  return { items, trace, stats, last, status, ask, draft, setDraft, paused, setPaused, play, answer: answerWith, note, clear }
+  return { items, trace, stats, last, ran, status, ask, draft, setDraft, paused, setPaused, play, answer: answerWith, note, clear }
 }
 export type SessionView = ReturnType<typeof useSession>

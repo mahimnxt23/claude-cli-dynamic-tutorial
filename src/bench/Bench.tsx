@@ -10,6 +10,11 @@ import { Terminal } from '../term/Terminal'
 import { Segmented, Select } from '../ui/controls'
 import { Icon } from '../ui/Icon'
 import { useToast } from '../ui/Toast'
+import { useProgress } from '../state/progress'
+import { MISSIONS } from './missions'
+import { Mission } from './Mission'
+import { Tour } from './Tour'
+import { onTopOf, perch, say } from '../buddy/lint'
 import { Dock } from './Dock'
 import { PANELS } from './panels'
 
@@ -21,6 +26,8 @@ export function Bench({ partId }: { partId: string }) {
   const part = partById(partId) ?? PARTS[0]!
   const { rig, touched, load } = useRig()
   const toast = useToast()
+  const { solved, toured, tour } = useProgress()
+  const [touring, setTouring] = useState(!toured)
   const [speed, setSpeed] = useState<Speed>(() => (calm() ? 0 : 1))
   const [auto, setAuto] = useState(true)
   const [task, setTask] = useState<TaskId>(part.task)
@@ -55,6 +62,19 @@ export function Bench({ partId }: { partId: string }) {
     const url = shareUrl(rig, '/bench/' + part.id)
     try { await navigator.clipboard.writeText(url); toast('Link copied. It carries your whole setup.') } catch { toast('The browser blocked the clipboard.') }
   }
+  useEffect(() => perch(onTopOf(touring ? '.tour-card' : status === 'asking' ? '.bench .t-ask' : '.bench .term', touring ? 0.8 : status === 'asking' ? 0.93 : 0.6)), [touring, status])
+  useEffect(() => { if (status === 'asking') say('It is waiting for you.', 'calm', 3200) }, [status])
+  const { blocked } = session.stats
+  useEffect(() => { if (blocked) say('Nope. Your setup said no.', 'shock', 3200) }, [blocked])
+  const wins = useRef(solved.length)
+  useEffect(() => { if (solved.length > wins.current) say(solved.length === 16 ? 'All sixteen! I am so proud.' : `Solved! ${solved.length} of 16.`, 'cheer'); wins.current = solved.length }, [solved.length])
+  const showMe = () => {
+    const m = MISSIONS[part.id]
+    setTask(m.task)
+    swap(m.show(rig), 'Set up for you. Watch the terminal.')
+    if (!auto) setAuto(true)
+  }
+  const at = PARTS.indexOf(part), before = PARTS[at - 1], after = PARTS[at + 1]
   const Panel = PANELS[part.id]
   const running = status !== 'idle' && status !== 'done'
 
@@ -68,7 +88,7 @@ export function Bench({ partId }: { partId: string }) {
             <div key={g}><h2>{g}</h2>
               {PARTS.filter((p) => p.group === g).map((p) => (
                 <a key={p.id} href={'#/bench/' + p.id} aria-current={p.id === part.id ? 'page' : undefined} data-changed={isChanged(rig, p.id) || undefined}>
-                  <span>{p.name}</span><small>{summary(rig, p.id)}</small>
+                  <span>{p.name}{solved.includes(p.id) && <><Icon name="check" size={12} /><span className="sr">, solved</span></>}</span><small>{summary(rig, p.id)}</small>
                 </a>
               ))}
             </div>
@@ -76,6 +96,7 @@ export function Bench({ partId }: { partId: string }) {
         </nav>
         <div className="rail-foot">
           <button type="button" className="btn" onClick={() => void share()}><Icon name="link" />Copy link</button>
+          <button type="button" className="btn quiet" onClick={() => setTouring(true)}>How it works</button>
           <button type="button" className="btn quiet" onClick={() => swap(STOCK, 'Back to a stock setup.')}>Reset</button>
         </div>
       </aside>
@@ -85,9 +106,15 @@ export function Bench({ partId }: { partId: string }) {
         <div className="panel-in" key={part.id}>
           <h1 id="part-name">{part.name}</h1>
           <p className="panel-intro">{part.intro}</p>
+          <Mission part={part.id} session={session} onShow={showMe} />
           <Panel suggest={suggest} />
           <p className="catch"><b>Easy to miss</b>{part.catch}</p>
           <a className="docs" href={DOCS + part.docs} target="_blank" rel="noreferrer">Read the official page<Icon name="ext" size={14} /></a>
+          <nav className="steps" aria-label="Next part">
+            {before ? <a className="btn" href={'#/bench/' + before.id}>{before.name}</a> : <a className="btn" href="#/">The story</a>}
+            <span>{at + 1} of {PARTS.length}</span>
+            {after ? <a className="btn primary" href={'#/bench/' + after.id}>Next: {after.name}</a> : <a className="btn primary" href="#/night/dawn">See your machine</a>}
+          </nav>
         </div>
       </section>
 
@@ -102,6 +129,7 @@ export function Bench({ partId }: { partId: string }) {
         <Terminal session={session} />
         <Dock session={session} part={part.id} auto={auto} setAuto={setAuto} />
       </section>
+      {touring && <Tour onEnd={() => { setTouring(false); tour() }} />}
     </main>
   )
 }

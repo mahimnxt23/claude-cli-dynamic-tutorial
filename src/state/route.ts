@@ -11,9 +11,9 @@ export function useRoute(): string {
   useEffect(() => {
     const onChange = () => {
       const next = read()
-      const page = (p: string) => p.split('/')[1]
+      const page = (p: string) => (p.split('/')[1] === 'bench' ? 'bench' : 'story')
       const moved = page(next) !== page(path)
-      const apply = () => { flushSync(() => setPath(next)); if (moved) scrollTo(0, 0) }
+      const apply = () => { flushSync(() => setPath(next)); if (moved && !next.startsWith('/night/')) scrollTo(0, 0) }
       // Focus follows the page, unless the visitor already clicked into it.
       const land = () => { const main = document.querySelector<HTMLElement>('main'); if (!main?.contains(document.activeElement)) main?.focus({ preventScroll: true }) }
       if (moved && 'startViewTransition' in document && !calm()) document.startViewTransition(apply).finished.then(land, land)
