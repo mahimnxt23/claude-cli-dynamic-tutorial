@@ -4,6 +4,12 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Tinkerbench: change a Claude Code setting, watch a simulated session react, take the real config files home.",
+  "homepage": "https://tinkerbench.netlify.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mahimnxt23/claude-cli-dynamic-tutorial.git"
+  },
+  "bugs": "https://github.com/mahimnxt23/claude-cli-dynamic-tutorial/issues",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
