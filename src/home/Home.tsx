@@ -1,68 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { MODES, PARTS, SPINNER_SETS, STYLES, THEME_PRESETS } from '../rig/catalog'
+import { useState } from 'react'
+import { Journey } from '../journey/Journey'
+import { MODES, SPINNER_SETS } from '../rig/catalog'
 import { decide, type Call } from '../rig/decide'
-import { looseFiles } from '../rig/files'
 import { BUILDS, STOCK } from '../rig/presets'
-import type { PartId, Rig, SpinnerSet, TaskId } from '../rig/types'
-import { useSession, type Speed } from '../sim/useSession'
-import { calm, go } from '../state/route'
+import type { PartId, Rig, TaskId } from '../rig/types'
+import { go } from '../state/route'
 import { useRig } from '../state/rig'
-import { Banner, Caret, Footer, StatusLine, Terminal, termVars } from '../term/Terminal'
+import { Banner, Caret, Footer, StatusLine, termVars } from '../term/Terminal'
 import { Switch } from '../ui/controls'
 import { useToast } from '../ui/Toast'
-import { Code } from '../bench/Code'
-
-const next = <T,>(xs: readonly T[], now: T) => xs[(xs.indexOf(now) + 1) % xs.length]!
-const DIAL_STYLES = ['Default', 'Concise', 'Explanatory', 'Flight recorder', 'Rubber duck'] as const
-const DIAL_SPIN: SpinnerSet[] = ['stock', 'noir', 'kitchen', 'heist', 'garden']
-
-function Hero() {
-  const { rig, set } = useRig()
-  const [speed] = useState<Speed>(() => (calm() ? 0 : 1))
-  const session = useSession(rig, speed)
-  const { play } = session
-  const first = useRef(true)
-  // Theme, status line and spinner show at once. Voice and leash need a fresh run.
-  useEffect(() => {
-    const t = setTimeout(() => void play('fix'), first.current ? 700 : 450)
-    first.current = false
-    return () => clearTimeout(t)
-  }, [rig.style, rig.mode, play])
-
-  const dials: { label: string; value: string; turn: () => void }[] = [
-    { label: 'Theme', value: rig.theme.name, turn: () => set('theme', (t) => THEME_PRESETS[(THEME_PRESETS.findIndex((p) => p.name === t.name) + 1) % THEME_PRESETS.length]!) },
-    { label: 'Voice', value: STYLES.find((s) => s.id === rig.style)!.id, turn: () => set('style', (s) => next(DIAL_STYLES, s as (typeof DIAL_STYLES)[number])) },
-    { label: 'Leash', value: MODES.find((m) => m.id === rig.mode)!.label, turn: () => set('mode', (m) => next(['default', 'acceptEdits', 'plan', 'auto'] as const, m as 'default')) },
-    { label: 'Spinner', value: SPINNER_SETS[rig.spinner.set].label, turn: () => set('spinner', (s) => ({ ...s, set: next(DIAL_SPIN, s.set) })) },
-    { label: 'Status line', value: rig.statusline.on ? 'On' : 'Off', turn: () => set('statusline', (s) => ({ ...s, on: !s.on, segments: s.segments.length ? s.segments : ['model', 'context'] })) },
-  ]
-  return (
-    <section className="hero">
-      <div className="hero-text">
-        <h1><span>Change a setting.</span> <span>Watch what it does.</span></h1>
-        <p>A workbench for people who cannot leave the defaults alone. Turn any part of Claude Code, see a simulated session react, then take the real config files home.</p>
-        <div className="actions">
-          <a className="btn primary big" href="#/bench/theme">Open the bench</a>
-          <a className="btn big" href="#builds" onClick={(e) => { e.preventDefault(); document.getElementById('builds')?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }) }}>See finished builds</a>
-        </div>
-      </div>
-      <div className="hero-stage">
-        <div className="dials" role="group" aria-label="Turn a setting">
-          {dials.map((d) => (
-            <button type="button" key={d.label} onClick={d.turn}><span>{d.label}</span><b key={d.value}>{d.value}</b></button>
-          ))}
-        </div>
-        <Terminal session={session} compact />
-        <div className="hero-note">
-          <span>Click the dials, or answer the prompts yourself.</span>
-          {session.status === 'done'
-            ? <button type="button" className="link" onClick={() => void play('fix')}>Run it again</button>
-            : <button type="button" className="link" disabled={session.status === 'asking'} onClick={() => session.setPaused(!session.paused)}>{session.paused ? 'Resume' : 'Pause'}</button>}
-        </div>
-      </div>
-    </section>
-  )
-}
 
 const CALLS: { label: string; call: Call }[] = [
   { label: 'Read src/cart.ts', call: { tool: 'Read', arg: 'src/cart.ts' } },
@@ -138,41 +84,6 @@ function Builds() {
 const START: Record<string, PartId> = { 'night-shift': 'hooks', locksmith: 'sandbox', apprentice: 'style', 'review-board': 'agents', 'assembly-line': 'skills', 'mad-scientist': 'mods' }
 const PROMPT: Record<TaskId, string> = { fix: 'The cart test fails near midnight. Fix it.', ship: 'Clean up, commit this and push.', review: 'Review this branch.', probe: 'Why does staging reject our payments?' }
 
-function Index() {
-  return (
-    <section className="band">
-      <div className="wrap">
-        <h2>Sixteen parts to turn</h2>
-        <p className="lead">They all feed the same session, so a hook you add in one place shows up in every task afterwards.</p>
-        <div className="index">
-          {[...new Set(PARTS.map((p) => p.group))].map((g) => (
-            <div key={g}><h3>{g}</h3><ul>{PARTS.filter((p) => p.group === g).map((p) => <li key={p.id}><a href={'#/bench/' + p.id}><b>{p.name}</b><span>{p.line}</span></a></li>)}</ul></div>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function TakeHome() {
-  const files = useMemo(() => looseFiles(BUILDS.find((b) => b.id === 'assembly-line')!.rig), [])
-  const [i, setI] = useState(0)
-  const f = files[i]!
-  return (
-    <section className="wrap take">
-      <div className="take-text">
-        <h2>The session is fake. The files are real.</h2>
-        <p>Everything you set is written as the file Claude Code reads: settings, themes, scripts, skills, agents. Copy one, download them all, or pack them as a plugin.</p>
-        <a className="btn inverted" href="#/bench/hooks">Start with a hook</a>
-      </div>
-      <div className="take-files">
-        <div className="take-tabs" role="group" aria-label="Example files">{files.slice(0, 6).map((x, n) => <button type="button" key={x.root + x.path} aria-pressed={n === i} onClick={() => setI(n)}>{x.root === 'home' ? '~/' + x.path : x.path}</button>)}</div>
-        <Code text={f.text} lang={f.path.split('.').pop()!} key={i} />
-      </div>
-    </section>
-  )
-}
-
-export function Home() {
-  return <main id="main" tabIndex={-1}><Hero /><Leash /><Index /><Builds /><TakeHome /></main>
+export function Home({ target }: { target: string | null }) {
+  return <main id="main" tabIndex={-1}><Journey target={target} /><div className="after"><Leash /><Builds /></div></main>
 }
