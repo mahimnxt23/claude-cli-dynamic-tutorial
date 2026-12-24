@@ -97,8 +97,8 @@
 .keycap[data-live] { background: var(--coral-deep); color: #fff; box-shadow: none; animation: listen 1.2s ease-in-out infinite; }
 @keyframes listen { 50% { background: var(--coral-press); } }
 
-.stage { display: grid; grid-template-rows: auto minmax(0, 1.55fr) minmax(200px, 1fr); gap: 12px; min-width: 0; min-height: 0; padding: 14px 20px 16px; background: var(--soft); }
-.stage-bar { position: relative; z-index: 6; display: flex; align-items: center; gap: 8px; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1.55fr) minmax(200px, 1fr); gap: 12px; min-width: 0; min-height: 0; padding: 14px 20px 16px; background: var(--soft); }
+.stage-bar { position: relative; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .stage-bar .select { width: 168px; }
 .stage-bar .segmented-wrap { padding: 0; }
 
