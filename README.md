@@ -1,10 +1,20 @@
 # Tinkerbench
 
-Change a Claude Code setting and watch a simulated session react. When you like the result, take the real config files home.
+It is 23:41, and at midnight the shop forgets every cart. You have one night and a stock copy of Claude Code.
+
+![One night in Tinkerbench: scrolling through the story, making choices and watching the machine react](docs/night.gif)
+
+Tinkerbench is an interactive story about customizing the Claude Code CLI. You scroll through one night, meet all sixteen things you can customize, and make a choice at each stop. By sunrise you have your own setup, and you can take the real config files home.
+
+## Three ways in
+
+- **The night** walks you through every part in order, from themes at 23:43 to mods at 05:36.
+- **The bench** lets you take each part apart. Every part has a goal to solve, a "Show me" button and a simulated session that reacts to your settings.
+- **All parts** in the menu is a map. It jumps to any part in the story or on the bench, and remembers what you have done.
+
+A moth called Lint comes along. Lint flies to whatever matters, has opinions, and can be petted or sent to sleep.
 
 ![The bench: settings on the left, a simulated terminal and the reasons behind its behavior on the right](docs/bench.png)
-
-Reading that "deny rules win over bypass mode" is easy to forget. Watching your own rule stop a force push is not. Tinkerbench is a tutorial built around that: no walls of text, just settings, consequences and an explanation of each one.
 
 ## What you can turn
 
@@ -39,17 +49,24 @@ npm run dev
 | --- | --- |
 | `src/rig` | The setup, the permission logic and the config file generator |
 | `src/sim` | Plays a scripted task against a setup and explains each effect |
+| `src/journey` | The night: story, choices and scroll scenes |
+| `src/buddy` | Lint the moth |
+| `src/state` | Setup, progress, routes and share links |
 | `src/term` | The simulated terminal |
 | `src/bench`, `src/home` | The two pages |
 | `src/ui` | Custom controls: dropdown, switch, radio, sortable list, toast |
 
-The tests check the permission logic against examples from the official docs. They also run the generated status line and hook scripts, so the exported files behave like the simulation.
+The tests check the permission logic against examples from the official docs. They solve every bench goal, and they run the generated status line and hook scripts, so the exported files behave like the simulation.
 
 ## Good to know
 
 - Nothing connects to Claude. Sessions are scripted, and their times, costs and token counts are made up.
 - Settings were checked against the [Claude Code docs](https://code.claude.com/docs) for version 2.1.357. Newer versions may differ.
 - This is an independent fan project. It is not made or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.
+
+## Built with
+
+React, TypeScript, Vite, plain CSS, and [GSAP](https://gsap.com) for the scroll story. GSAP has its own [free license](https://gsap.com/standard-license).
 
 ## License
 
